@@ -72,7 +72,7 @@ npm run preview
 
 verify 依次进行类型检查、静态构建与自动测试。npm test 检查最近一次构建产物，npm run test:unit 可以单独验证内容规则和搜索逻辑。浏览器检查的临时截图与记录位于 output/，不上传仓库。
 
-向 `main` 提交合并请求时，[工作流](.github/workflows/deploy.yml) 运行 `verify` 检查。合并后，工作流重新验证 `main` 并将 `dist` 发布到 GitHub Pages。失败时线上保留上一次成功的版本。手动重新发布也要选择 `main`。
+每次推送分支时，[工作流](.github/workflows/deploy.yml) 自动运行 `verify` 检查。向 `main` 提交合并请求时，还会检查与主分支合并后的结果。只有 `main` 通过检查后才会将 `dist` 发布到 GitHub Pages。失败时线上保留上一次成功的版本。手动重新发布也要选择 `main`。
 
 默认公开地址为 https://huxiaoxing0.github.io。切换自定义域名时修改 astro.config.mjs 的 site，并在 GitHub Pages 配置域名。网站地图、订阅、规范地址与 robots 都从该配置生成。
 
@@ -110,5 +110,7 @@ git push -u origin HEAD
 ```
 
 在 GitHub 创建指向 `main` 的 Pull Request。检查失败时继续推送到原分支。通过后可自行选择 **Squash and merge**，标题会成为主分支的提交标题。GitHub 自动清理合并后的远程分支。本地切回 `main` 后运行 `git pull --ff-only --prune` 同步，再从这里开始下一次改动。
+
+单人维护时也可以直接快进合并。等分支推送触发的 `verify` 通过，确认 `main` 没有新提交后，在本地切回 `main`，运行 `git pull --ff-only`、`git merge --ff-only content/effective-new-user` 和 `git push origin main`。若无法快进，改用合并请求处理差异。直接快进的分支需自行清理。
 
 需要撤回已发布的变更时，在原合并请求上选择 **Revert**，检查并合并生成的回退请求。依赖升级保持独立，单独验证后再合并。
