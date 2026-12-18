@@ -6,6 +6,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import ArticleNavigation from '../../components/ArticleNavigation.astro';
 import KnowledgeSidebar from '../../components/KnowledgeSidebar.astro';
+import DirectoryButton from '../../components/DirectoryButton.astro';
 import { readingSequence, knowledgeFolders, isKnowledgeNote, readingSection } from '../../lib/reading';
 import { getArticles, excerpt, formatDate, indexDate, articleSection, articleSourceUrl } from '../../lib/content';
 import { domains } from '../../data/site';
@@ -31,7 +32,7 @@ const toc = headings.filter((heading) => heading.depth === 2);
   <div class="reader-document">
     <div class="article-toolbar">
       <a class="back-link" href={backUrl}><Icon name="arrow" size={14} /> 返回{backLabel}</a>
-      {isKnowledge && <button class="reader-directory-trigger" data-open-directory aria-controls="knowledge-dialog" aria-haspopup="dialog" aria-expanded="false" hidden><Icon name="directory" size={16} />知识目录</button>}
+      {isKnowledge && <DirectoryButton label="知识目录" />}
     </div>
     <header class="article-header" data-article-path={Astro.url.pathname} data-map-folder={isKnowledge ? primaryDomain?.id : undefined}>
       <span class="eyebrow">{research ? '商业研究 · ' : isCase ? '项目实践 · ' : ''}{sectionName}</span>

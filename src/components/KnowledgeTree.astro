@@ -4,11 +4,10 @@ import type { knowledgeFolders } from '../lib/reading';
 interface Props {
   folders: ReturnType<typeof knowledgeFolders>;
   current: string;
-  scope: 'desktop' | 'mobile';
 }
-const { folders, current, scope } = Astro.props;
+const { folders, current } = Astro.props;
 ---
-<nav class="reader-tree" data-reader-tree={scope} aria-label="知识目录">
+<nav class="reader-tree" id="reader-tree" aria-label="知识目录">
   {folders.map(({ id, number, title, entries }) => {
     const Branch = entries.length ? 'details' : 'div';
     const Label = entries.length ? 'summary' : 'div';

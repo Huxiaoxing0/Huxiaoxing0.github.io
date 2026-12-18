@@ -271,6 +271,16 @@ test('knowledge articles have a direct folder tree with only knowledge notes', a
     assert.deepEqual([...sidebar.matchAll(/href="\/articles\/([^/]+)\/"/g)].map(([,id])=>id).sort(), expected);
     assert.equal((sidebar.match(/aria-current="page"/g)||[]).length,1);
     assert.ok(sidebar.includes('href="/articles/'+entry.id+'/" aria-current="page"'));
+    assert.equal((html.match(/id="reader-tree"/g) || []).length, 1, entry.id);
+    const folders = [...sidebar.matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g)];
+    const open = folders.filter(([, attributes]) => /\bopen\b/.test(attributes));
+    assert.equal(open.length, 1, entry.id);
+    assert.ok(open[0][1].includes('data-folder="' + entry.topics[0] + '"'), entry.id);
+    assert.match(open[0][2], /aria-current="page"/, entry.id);
+    for (const action of ['data-locate-current', 'data-toggle-folders']) {
+      const button = sidebar.match(new RegExp('<button [^>]*' + action + '[^>]*>'))?.[0];
+      assert.ok(button?.includes('aria-controls="reader-tree"') && button.includes('hidden'), entry.id);
+    }
     assert.match(html,/class="knowledge-dialog" id="knowledge-dialog"/);
     assert.match(html,/data-open-directory/);
   }

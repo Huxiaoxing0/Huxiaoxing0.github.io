@@ -1,70 +1,75 @@
+import { bindFolderToggle } from './folder-toggle';
+
 export function setupDirectory() {
-  const dialog = document.querySelector<HTMLDialogElement>('.knowledge-dialog');
-  const triggers = [...document.querySelectorAll<HTMLButtonElement>('[data-open-directory]')];
-  const trees = [...document.querySelectorAll<HTMLElement>('[data-reader-tree]')];
-  if (!dialog || !trees.length) return;
-  const saves: (() => void)[] = [];
-  for (const tree of trees) {
-    const scroller = tree.closest<HTMLElement>('.reader-tree-scroll')!;
-    const folders = [...tree.querySelectorAll<HTMLDetailsElement>('details.reader-folder')];
-    const current = tree.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
-    const key = 'growth:directory:' + tree.dataset.readerTree;
-    let ready = false;
-    let savedScroll = 0;
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(key) || 'null');
-      if (Array.isArray(saved?.open)) {
-        for (const folder of folders) folder.open = saved.open.includes(folder.dataset.folder);
-      }
-      savedScroll = Number.isFinite(saved?.scroll) ? saved.scroll : 0;
-    } catch {}
-    const currentFolder = current?.closest<HTMLDetailsElement>('details');
-    if (currentFolder) currentFolder.open = true;
-    const locate = () => {
-      scroller.scrollTop = savedScroll;
-      if (current) {
-        const link = current.getBoundingClientRect();
-        const bounds = scroller.getBoundingClientRect();
-        if (link.top < bounds.top || link.bottom > bounds.bottom) {
-          scroller.scrollTop += link.top - bounds.top - scroller.clientHeight / 2 + link.height / 2;
-        }
-      }
-    };
-    requestAnimationFrame(() => { locate(); ready = true; });
-    const save = () => {
-      if (!ready || !scroller.clientHeight) return;
-      savedScroll = scroller.scrollTop;
-      try {
-        sessionStorage.setItem(key, JSON.stringify({
-          open: folders.filter(folder => folder.open).map(folder => folder.dataset.folder),
-          scroll: scroller.scrollTop,
-        }));
-      } catch {}
-    };
-    saves.push(save);
-    for (const folder of folders) folder.addEventListener('toggle', save);
-    tree.addEventListener('click', event => { if ((event.target as Element).closest('a')) save(); });
-    scroller.addEventListener('scroll', save, { passive: true });
-    if (tree.dataset.readerTree === 'mobile') dialog.addEventListener('toggle', locate);
+  const sidebar = document.querySelector<HTMLElement>('.knowledge-sidebar');
+  const dialog = document.querySelector<HTMLDialogElement>('#knowledge-dialog');
+  const panel = sidebar?.querySelector<HTMLElement>('.knowledge-panel');
+  if (!sidebar || !dialog || !panel) return;
+
+  const folders = [...panel.querySelectorAll<HTMLDetailsElement>('details.reader-folder')];
+  const toggle = panel.querySelector<HTMLButtonElement>('[data-toggle-folders]')!;
+  bindFolderToggle(toggle, folders);
+
+  const scroller = panel.querySelector<HTMLElement>('.reader-tree-scroll')!;
+  const locate = panel.querySelector<HTMLButtonElement>('[data-locate-current]')!;
+  const current = panel.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
+  const folder = current?.closest('details');
+
+  // Scroll only the directory. scrollIntoView would also move the article.
+  function showCurrent(center = false) {
+    if (!current || !folder?.open || !scroller.clientHeight) return;
+    const link = current.getBoundingClientRect();
+    const bounds = scroller.getBoundingClientRect();
+    if (center || link.top < bounds.top || link.bottom > Math.min(bounds.bottom, innerHeight)) {
+      scroller.scrollTop += link.top - bounds.top + (link.height - scroller.clientHeight) / 2;
+    }
   }
-  window.addEventListener('pagehide', () => saves.forEach(save => save()));
-  let previous: HTMLElement | null = null;
-  const close = () => dialog.close();
+  if (current && folder) {
+    locate.hidden = false;
+    locate.addEventListener('click', () => {
+      folder.open = true;
+      showCurrent(true);
+      current.focus({ preventScroll: true });
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        current.animate([{ backgroundColor: '#ffd8c5' }, { backgroundColor: 'var(--wash)' }], 650);
+      }
+    });
+  }
+
+  const triggers = document.querySelectorAll<HTMLButtonElement>('[data-open-directory]');
+  const desktop = matchMedia('(min-width: 1100px)');
+  let previous: HTMLButtonElement | undefined;
+  const setExpanded = (open: boolean) => {
+    triggers.forEach(button => button.setAttribute('aria-expanded', String(open)));
+  };
+
+  // Keep a single copy of the links and preserve manual toggles within this article.
+  const placePanel = () => {
+    if (desktop.matches) {
+      if (dialog.open) dialog.close();
+      if (!sidebar.contains(panel)) sidebar.append(panel);
+      showCurrent();
+    } else {
+      dialog.append(panel);
+    }
+  };
+  desktop.addEventListener('change', placePanel);
+  placePanel();
+
   for (const trigger of triggers) {
     trigger.hidden = false;
     trigger.addEventListener('click', () => {
       previous = trigger;
       dialog.showModal();
-      triggers.forEach(button => button.setAttribute('aria-expanded', 'true'));
-      dialog.querySelector<HTMLElement>('a[aria-current="page"]')?.focus({ preventScroll: true });
+      setExpanded(true);
+      showCurrent();
+      if (folder?.open) current?.focus({ preventScroll: true });
     });
   }
-  dialog.querySelector('[data-close-directory]')?.addEventListener('click', close);
-  dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
+  panel.querySelector('[data-close-directory]')?.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => {
-    triggers.forEach(button => button.setAttribute('aria-expanded', 'false'));
-    if (previous && previous.getClientRects().length) previous.focus({ preventScroll: true });
+    setExpanded(false);
+    if (previous?.getClientRects().length) previous.focus({ preventScroll: true });
   });
-  const desktop = matchMedia('(min-width: 1100px)');
-  desktop.addEventListener('change', () => { if (desktop.matches && dialog.open) close(); });
 }
