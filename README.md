@@ -72,8 +72,43 @@ npm run preview
 
 verify 依次进行类型检查、静态构建与自动测试。npm test 检查最近一次构建产物，npm run test:unit 可以单独验证内容规则和搜索逻辑。浏览器检查的临时截图与记录位于 output/，不上传仓库。
 
-工作流 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) 在推送 main 后运行同一验证，通过后发布 dist 到 GitHub Pages。仓库 Pages 的发布来源需设为 GitHub Actions。
+向 `main` 提交合并请求时，[工作流](.github/workflows/deploy.yml) 运行 `verify` 检查。合并后，工作流重新验证 `main` 并将 `dist` 发布到 GitHub Pages。失败时线上保留上一次成功的版本。手动重新发布也要选择 `main`。
 
 默认公开地址为 https://huxiaoxing0.github.io。切换自定义域名时修改 astro.config.mjs 的 site，并在 GitHub Pages 配置域名。网站地图、订阅、规范地址与 robots 都从该配置生成。
 
 网站不使用服务器函数、数据库、第三方字体请求或访客追踪。搜索首次打开时才读取索引，在浏览器中完成匹配，支持笔记、项目、研究、复盘与书架。
+
+## 日常迭代
+
+只长期维护 `main`。每次从最新的 `main` 新建一个短期分支。名字使用小写英文和短横线，合并请求的标题写清这次做了什么。
+
+| 变更 | 分支示例 | 合并请求标题示例 |
+| --- | --- | --- |
+| 笔记、研究和书架 | `content/member-benefits` | `content: 补充会员权益研究` |
+| 功能 | `feat/knowledge-directory` | `feat(reader): 支持定位当前笔记` |
+| 修复 | `fix/mobile-search` | `fix(search): 修复手机搜索滚动` |
+| 文档与维护 | `docs/authoring` 或 `chore/pages-ci` | `docs: 更新写作说明` |
+
+例如，准备一篇知识笔记时先同步主分支。
+
+```sh
+git switch main
+git pull --ff-only
+git switch -c content/effective-new-user
+npm run new -- note effective-new-user --title "如何定义有效新客" --topic growth
+```
+
+写完并确认可以公开后，去掉草稿标记，检查改动，只提交这次要发布的文件。
+
+```sh
+npm run verify
+git status --short
+git add src/content/articles/knowledge/growth/effective-new-user.md
+git diff --cached
+git commit -m "content: 补充有效新客的判断标准"
+git push -u origin HEAD
+```
+
+在 GitHub 创建指向 `main` 的 Pull Request。检查失败时继续推送到原分支。通过后可自行选择 **Squash and merge**，标题会成为主分支的提交标题。GitHub 自动清理合并后的远程分支。本地切回 `main` 后运行 `git pull --ff-only --prune` 同步，再从这里开始下一次改动。
+
+需要撤回已发布的变更时，在原合并请求上选择 **Revert**，检查并合并生成的回退请求。依赖升级保持独立，单独验证后再合并。
