@@ -1,0 +1,73 @@
+---
+import Icon from './Icon.astro';
+import { newestFirst } from '../lib/content-rules';
+
+interface RecordRow {
+  id: string;
+  title: string;
+  date: Date;
+  label: string;
+  href?: string;
+  author?: string;
+  takeaway?: string;
+  links?: { href: string; title: string }[];
+}
+interface Props {
+  title: string;
+  description?: string;
+  entries: RecordRow[];
+  empty: string;
+  icon: string;
+}
+const { title, description, entries, empty, icon } = Astro.props;
+const groups = new Map<number, RecordRow[]>();
+for (const row of entries.toSorted(newestFirst(row => row.date))) {
+  const year = row.date.getUTCFullYear();
+  if (!groups.has(year)) groups.set(year, []);
+  groups.get(year)!.push(row);
+}
+---
+<header class="index-heading">
+  <h1>{title}</h1>
+  {groups.size > 1 && <nav class="year-links" aria-label="跳转年份">
+    {[...groups.keys()].map((year) => <a href={'#year-' + year}>{year}</a>)}
+  </nav>}
+</header>
+{description && <p class="index-description">{description}</p>}
+{!entries.length && <div class="index-empty"><Icon name={icon} size={27} /><p>{empty}</p></div>}
+{[...groups].map(([year, rows]) => (
+  <section class="index-year" id={'year-' + year} aria-label={year + ' 年'}>
+    <h2>{year}</h2>
+    <ul class="index-list">
+      {rows.map((row) => {
+        const iso = row.date.toISOString().slice(0, 10);
+        const expandable = !row.href && Boolean(row.takeaway || row.links?.length);
+        const Row = row.href ? 'a' : expandable ? 'summary' : 'div';
+        const heading = (
+          <Row class="record" href={row.href}>
+            <time datetime={iso}>{iso.slice(5).replace('-', '.')}</time>
+            <span class="record-title">
+              {row.title}
+              {row.author && <span class="record-author">{row.author}</span>}
+            </span>
+            <span class="record-label">{row.label}</span>
+            {(row.href || expandable) && <Icon name={expandable ? 'chevron' : 'up-right'} size={15} />}
+          </Row>
+        );
+        return (
+          <li id={'entry-' + row.id}>
+            {expandable ? (
+              <details>
+                {heading}
+                <div class="reading-note">
+                  {row.takeaway && <p>{row.takeaway}</p>}
+                  {row.links?.map((link) => <a href={link.href}>{link.title}</a>)}
+                </div>
+              </details>
+            ) : heading}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+))}

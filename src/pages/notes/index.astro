@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="知识地图" section="/map/" noindex>
+  <h1><a href="/map/">知识地图</a></h1>
+  <script is:inline>
+    const topic = new URLSearchParams(location.search).get('topic');
+    const folder = ['acquisition', 'retention'].includes(topic) ? 'growth' : topic;
+    location.replace('/map/' + (folder ? '#' + encodeURIComponent(folder) : ''));
+  </script>
+</BaseLayout>

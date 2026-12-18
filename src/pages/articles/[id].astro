@@ -1,0 +1,101 @@
+---
+import '@fontsource-variable/noto-serif-sc';
+import '../../styles/reader.css';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import ArticleNavigation from '../../components/ArticleNavigation.astro';
+import KnowledgeSidebar from '../../components/KnowledgeSidebar.astro';
+import { readingSequence, knowledgeFolders, isKnowledgeNote, readingSection } from '../../lib/reading';
+import { getArticles, excerpt, formatDate, indexDate, articleSection, articleSourceUrl } from '../../lib/content';
+import { domains } from '../../data/site';
+export async function getStaticPaths() { return (await getArticles()).map((article) => ({ params: { id: article.id }, props: { article } })); }
+const { article } = Astro.props;
+const { Content, headings } = await render(article);
+const all = await getArticles();
+const sequence = readingSequence(all, article);
+const isKnowledge = isKnowledgeNote(article);
+const primaryDomain = domains.find((domain) => domain.id === article.data.topics[0]);
+const isCase = article.data.type === 'case';
+const research = article.data.type === 'research' ? article.data : undefined;
+const section = articleSection(article);
+const backUrl = section.href + (isKnowledge && primaryDomain ? '#' + primaryDomain.id : '');
+const backLabel = section.label;
+const sourceUrl = articleSourceUrl(article);
+const sectionName = readingSection(article);
+const date = indexDate(article);
+const toc = headings.filter((heading) => heading.depth === 2);
+---
+<BaseLayout title={article.data.title} description={excerpt(article)} section={backUrl} article reader={isKnowledge}>
+  {isKnowledge && <KnowledgeSidebar folders={knowledgeFolders(all)} current={article.id} />}
+  <div class="reader-document">
+    <div class="article-toolbar">
+      <a class="back-link" href={backUrl}><Icon name="arrow" size={14} /> 返回{backLabel}</a>
+      {isKnowledge && <button class="reader-directory-trigger" data-open-directory aria-controls="knowledge-dialog" aria-haspopup="dialog" aria-expanded="false" hidden><Icon name="directory" size={16} />知识目录</button>}
+    </div>
+    <header class="article-header" data-article-path={Astro.url.pathname} data-map-folder={isKnowledge ? primaryDomain?.id : undefined}>
+      <span class="eyebrow">{research ? '商业研究 · ' : isCase ? '项目实践 · ' : ''}{sectionName}</span>
+      <h1>{article.data.title}</h1>
+      {article.data.summary && <p class="article-deck">{article.data.summary}</p>}
+      <div class="article-meta">
+        <time datetime={date.toISOString().slice(0,10)}>{formatDate(date)}</time>
+        {research ? <span class="research-origin">公开资料研究</span> : article.data.status && <span>{article.data.status}</span>}
+      </div>
+      {article.data.updated && <p class="list-count">修订于 {formatDate(article.data.updated)}</p>}
+    </header>
+    <div class="article-grid">
+      <article class="article-body">
+        <div class="prose"><Content /></div>
+        {research && <section class="research-sources" aria-labelledby="research-sources">
+          <h2 id="research-sources">资料来源</h2>
+          <ol>{research.sources.map(source => <li>
+            <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}<Icon name="up-right" size={12} /></a>
+            {source.published && <time datetime={source.published.toISOString().slice(0,10)}>{formatDate(source.published)}</time>}
+          </li>)}</ol>
+        </section>}
+        <ArticleNavigation current={article} sequence={sequence} backUrl={backUrl} backLabel={backLabel} />
+      </article>
+      <aside class="article-toc" aria-label="文章目录">
+        {(toc.length > 0 || research) && <>
+          <div class="toc-caption"><Icon name="notebook" size={14} /> 本篇内容</div>
+          <nav>{toc.map((heading) => <a href={'#' + heading.slug}>{heading.text}</a>)}
+            {research && <a href="#research-sources">资料来源</a>}
+          </nav>
+        </>}
+        <div class="article-tools">
+          <button data-copy-link><Icon name="link" size={14} /><span aria-live="polite">复制文章链接</span></button>
+          {sourceUrl && <a href={sourceUrl} target="_blank" rel="noopener noreferrer"><Icon name="github" size={14} /> 查看文章源文件</a>}
+        </div>
+      </aside>
+    </div>
+  </div>
+  <script>
+    const articleHeader = document.querySelector<HTMLElement>('[data-map-folder]');
+    if (articleHeader) {
+      try {
+        sessionStorage.setItem('growth:last-note', JSON.stringify({
+          path: articleHeader.dataset.articlePath,
+          folder: articleHeader.dataset.mapFolder,
+        }));
+      } catch {}
+    }
+    const copyButton = document.querySelector<HTMLButtonElement>('[data-copy-link]');
+    copyButton?.addEventListener('click', async () => {
+      const label = copyButton.querySelector('span');
+      try {
+        await navigator.clipboard.writeText(location.origin + location.pathname);
+        if (label) label.textContent = '链接已复制';
+      } catch {
+        if (label) label.textContent = '请复制浏览器地址栏';
+      }
+      window.setTimeout(() => { if (label) label.textContent = '复制文章链接'; }, 2500);
+    });
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.article-toc nav a'));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) links.forEach((link) => link.classList.toggle('is-active', decodeURIComponent(link.hash.slice(1)) === entry.target.id));
+      });
+    }, { rootMargin: '-80px 0px -65% 0px', threshold: 0 });
+    document.querySelectorAll('.prose h2, .research-sources h2').forEach((heading) => observer.observe(heading));
+  </script>
+</BaseLayout>

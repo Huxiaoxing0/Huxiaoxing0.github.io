@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CampaignCollage from '../components/CampaignCollage.astro';
+import Icon from '../components/Icon.astro';
+import { nav } from '../data/site';
+import '../styles/home.css';
+---
+<BaseLayout home>
+  <CampaignCollage />
+  <div class="cover-copy">
+    <div class="cover-topic">
+      <svg aria-hidden="true" viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.8">
+        <path d="M14 0v28M0 14h28M4 4l20 20M4 24 24 4" />
+      </svg>
+      增长营销 <span lang="en">Growth Marketing</span>
+    </div>
+    <h1 aria-label="拉新有策，留存有道，促活有方">
+      <span class="headline-unit"><span>拉新</span><small>有策</small></span>
+      <span class="headline-unit"><em>留存<svg aria-hidden="true" viewBox="0 0 248 136" fill="none">
+        <path d="M175 10C124 5 22 26 8 77c-12 45 79 60 153 42 57-14 88-42 78-72C230 15 145 4 77 31" />
+      </svg></em><small>有道</small></span>
+      <span class="headline-unit"><span>促活</span><small>有方</small></span>
+    </h1>
+    <nav class="home-entries" aria-label="知识库入口">
+      {nav.map((entry) => (
+        <a href={entry.href}>
+          {entry.label}
+          <Icon name="up-right" size={16} />
+          <span class="sr-only">{entry.description}</span>
+        </a>
+      ))}
+    </nav>
+  </div>
+</BaseLayout>

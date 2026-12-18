@@ -1,0 +1,67 @@
+---
+import Icon from './Icon.astro';
+import DirectoryButton from './DirectoryButton.astro';
+import { type Article } from '../lib/content';
+import { readingSection, isKnowledgeNote } from '../lib/reading';
+interface Props { current: Article; sequence: Article[]; backUrl: string; backLabel: string; }
+const { current, sequence, backUrl, backLabel } = Astro.props;
+const position = sequence.findIndex(entry => entry.id === current.id);
+const previous = position > 0 ? sequence[position - 1] : undefined;
+const next = position >= 0 ? sequence[position + 1] : undefined;
+const sectionName = readingSection(current);
+const knowledge = isKnowledgeNote(current);
+---
+<div class="reading-bar" data-reading-bar hidden>
+  <div class="reading-bar-inner">
+    <a class:list={['reading-return', { 'reading-map-return': knowledge }]} href={backUrl}><Icon name="arrow" size={16} />{backLabel}</a>
+    {knowledge && <DirectoryButton />}
+    <span class="reading-location">{sectionName}</span>
+    <span class="reading-position" aria-label={'当前第 ' + (position + 1) + ' 篇，共 ' + sequence.length + ' 篇'}>{position + 1} / {sequence.length}</span>
+    {next && <a class="reading-forward" href={'/articles/' + next.id + '/'} title={next.data.title} aria-label={'下一篇 ' + next.data.title}>下一篇<Icon name="arrow" size={16} /></a>}
+    <button class="reading-search" data-open-search aria-label="搜索知识库" aria-haspopup="dialog"><Icon name="search" size={17} /></button>
+  </div>
+</div>
+<nav class="reading-navigation" aria-label="文章切换">
+  <div class="reading-nav-heading">
+    <div class="reading-return-group">
+      <a class="reading-return" href={backUrl}><Icon name="arrow" size={15} />返回{backLabel}</a>
+      {knowledge && <DirectoryButton />}
+    </div>
+    <span>{sectionName}</span>
+  </div>
+  <div class="reading-neighbors">
+    {previous && <a class="reading-neighbor previous" href={'/articles/' + previous.id + '/'} rel="prev">
+      <span class="neighbor-direction"><Icon name="arrow" size={15} />上一篇</span>
+      <strong>{previous.data.title}</strong>
+      <span class="neighbor-section">{readingSection(previous)}</span>
+    </a>}
+    {next && <a class="reading-neighbor next" href={'/articles/' + next.id + '/'} rel="next">
+      <span class="neighbor-direction">下一篇<Icon name="arrow" size={15} /></span>
+      <strong>{next.data.title}</strong>
+      <span class="neighbor-section">{readingSection(next)}</span>
+    </a>}
+  </div>
+</nav>
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-reading-bar]');
+  const header = document.querySelector<HTMLElement>('.article-header');
+  const end = document.querySelector<HTMLElement>('.reading-navigation');
+  const dialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog')];
+  if (bar && header && end) {
+    let headerPassed = false;
+    let endVisible = false;
+    const refresh = () => {
+      const hidden = !headerPassed || endVisible || dialogs.some(dialog => dialog.open);
+      const focused = document.activeElement instanceof HTMLElement && bar.contains(document.activeElement);
+      if (hidden && focused) return;
+      bar.hidden = hidden;
+    };
+    new IntersectionObserver(([entry]) => {
+      headerPassed = !entry.isIntersecting && entry.boundingClientRect.bottom <= 58;
+      refresh();
+    }, { rootMargin: '-58px 0px 0px 0px' }).observe(header);
+    new IntersectionObserver(([entry]) => { endVisible = entry.isIntersecting; refresh(); }).observe(end);
+    dialogs.forEach(dialog => new MutationObserver(refresh).observe(dialog, { attributes: true, attributeFilter: ['open'] }));
+    bar.addEventListener('focusout', () => queueMicrotask(refresh));
+  }
+</script>

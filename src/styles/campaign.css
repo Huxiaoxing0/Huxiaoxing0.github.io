@@ -1,0 +1,80 @@
+.campaign-tile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  container-type: size;
+  background: #f5f5f5;
+  user-select: none;
+}
+.campaign-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, center);
+  transition: transform .65s cubic-bezier(.22,.68,.32,1);
+}
+.membership { grid-area: membership; background: #1ba95d; }
+.coupon { grid-area: coupon; --focus: 36% 48%; }
+.draw { grid-area: draw; background: #d91d35; }
+.referral { grid-area: referral; background: #38348c; }
+.benefits { grid-area: benefits; --focus: 10% 6%; }
+.flash { grid-area: flash; background: #c70e2b; }
+.points { grid-area: points; --focus: 52% 25%; }
+.collect { grid-area: collect; --focus: 50% 50%; }
+.campaign-tile figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding: 24px 13px 10px;
+  color: white;
+  background: linear-gradient(transparent, #0009);
+  pointer-events: none;
+  line-height: 1.4;
+}
+.campaign-mechanism { font-weight: 650; font-size: clamp(10px, 3.8cqw, 15px); letter-spacing: .025em; }
+.campaign-name { font-size: clamp(9px, 3cqw, 12px); opacity: .9; }
+.draw img { object-fit: contain; padding: 14px 8px 32px; }
+.referral img {
+  inset: -5% 0 auto;
+  height: 111%;
+  object-fit: cover;
+  object-position: center top;
+}
+.points img { object-position: 50% top; }
+.membership .poster-left {
+  position: absolute;
+  width: min(87.7cqh, 56cqw);
+  height: 100%;
+  left: 28%;
+  transform: translateX(-50%);
+  background: left center / 181% auto no-repeat var(--poster-image);
+}
+.membership img {
+  left: auto;
+  right: 0;
+  object-position: right 25%;
+  clip-path: inset(0 0 0 56%);
+}
+@media (hover: hover) {
+  .campaign-tile:has(.campaign-link):hover img { transform: scale(1.035); }
+  .campaign-tile.membership:has(.campaign-link):hover img { transform: none; }
+}
+@container (max-width: 180px) {
+  .campaign-tile figcaption { padding: 22px 7px 7px; gap: 1px 5px; }
+  .campaign-name { display: none; }
+  .draw img { padding: 5px 3px 20px; }
+}
+
+.collect img { object-fit: contain; }
+.collect { background: #780e0a; }
+
+.flash img { object-position: center top; }
+.campaign-link { position: absolute; inset: 0; z-index: 2; }
+.campaign-link:focus-visible { outline: 3px solid white; outline-offset: -5px; box-shadow: inset 0 0 0 7px #111; }

@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import { nav, site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  section?: string;
+  article?: boolean;
+  noindex?: boolean;
+  home?: boolean;
+  reader?: boolean;
+}
+const { title, description = site.description, section, article = false, noindex = false, home = false, reader = false } = Astro.props;
+const path = section || Astro.url.pathname;
+const pageTitle = title ? title + ' · ' + site.name : '拉新有策，留存有道，促活有方 · ' + site.name + ' · 增长营销';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL('/og.png', Astro.site);
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content={home ? "#ffffff" : "#fffcf8"} />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {home && <link rel="preload" as="font" href="/campaign/display.woff2" type="font/woff2" crossorigin="anonymous" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="增长手记 RSS" href="/rss.xml" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content="增长手记 · 拉新、留存与促活，八组真实品牌营销活动" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{pageTitle}</title>
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: site.name,
+      url: Astro.site,
+      description,
+      inLanguage: 'zh-CN',
+    }).replaceAll('<', '\\u003c')} />
+  </head>
+  <body class:list={{ 'is-home': home, 'is-article': article, 'is-reader': reader }}>
+    <a class="skip-link" href="#main-content">跳至主要内容</a>
+    <header class="site-header">
+      <a href="/" class="site-signature" aria-label="增长手记首页" aria-current={home ? 'page' : undefined}>
+        <img src={home ? '/campaign/mark.svg' : '/favicon.svg'} alt="" width="30" height="30" />
+        {site.name}
+      </a>
+      {!home && <nav class="main-nav" aria-label="主要导航">{nav.map((item) => {
+        const active = path.startsWith(item.href) || (item.href === '/map/' && path.startsWith('/notes/'));
+        return <a href={item.href} aria-current={active ? 'page' : undefined}>{item.label}</a>;
+      })}</nav>}
+      <button class="search-trigger" data-open-search aria-label="搜索知识库" aria-haspopup="dialog"><Icon name="search" size={18} /><span>搜索</span></button>
+    </header>
+    <main id="main-content" class:list={['page-main', { 'home-main': home, 'reader-main': reader }]}><slot /></main>
+    <footer class="site-footer">
+      <span class="footer-purpose">{site.purpose}</span>
+      <nav aria-label="更多信息">
+        <a class="footer-lab" href="/lab/">增长实验室{home && <Icon name="up-right" size={14} />}</a>
+        <a href="/about/">关于手记</a>
+        <a href={site.repository} target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库"><Icon name="github" size={17} /></a>
+        <a href="/rss.xml" aria-label="RSS 订阅"><Icon name="rss" size={17} /></a>
+      </nav>
+    </footer>
+    <SearchDialog />
+  </body>
+</html>

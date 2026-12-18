@@ -1,0 +1,28 @@
+import type { Article } from './content';
+import { indexDate } from './content';
+import { domains } from '../data/site';
+import { newestFirst } from './content-rules';
+
+export const isKnowledgeNote = (article: Article) => article.data.type === 'note' || article.data.type === 'playbook';
+
+export function knowledgeFolders(articles: Article[]) {
+  const notes = articles.filter(isKnowledgeNote)
+    .toSorted(newestFirst(article => article.data.published));
+  return domains.map(domain => ({
+    ...domain,
+    entries: notes.filter(article => article.data.topics[0] === domain.id),
+  }));
+}
+
+export function readingSequence(articles: Article[], current: Article) {
+  if (isKnowledgeNote(current)) return knowledgeFolders(articles).flatMap(folder => folder.entries);
+  return articles.filter(article => article.data.type === current.data.type)
+    .toSorted(newestFirst(indexDate));
+}
+
+export function readingSection(article: Article) {
+  if (article.data.type === 'case') return article.data.area;
+  if (article.data.type === 'research') return article.data.brand + ' · ' + article.data.area;
+  if (article.data.type === 'review') return article.data.period + '复盘';
+  return domains.find(domain => domain.id === article.data.topics[0])?.title || '知识地图';
+}

@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TimeIndex from '../../components/TimeIndex.astro';
+import { getArticles, articleIndex } from '../../lib/content';
+
+const entries = articleIndex(await getArticles(), 'case');
+---
+<BaseLayout title="项目实践">
+  <TimeIndex title="项目实践" description="亲身参与的项目与业务需求" icon="directory" entries={entries} empty="还没有项目记录" />
+</BaseLayout>

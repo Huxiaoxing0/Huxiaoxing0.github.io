@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { knowledgeFolders } from '../../lib/reading';
+import { getArticles } from '../../lib/content';
+
+const folders = knowledgeFolders(await getArticles());
+---
+<BaseLayout title="知识地图">
+  <header class="index-heading">
+    <h1>知识地图</h1>
+    <button class="tree-toggle" hidden>全部展开</button>
+  </header>
+  <nav class="knowledge-directory" aria-label="营销笔记目录">
+    {folders.map(({ id, number, title, entries }) => {
+      const Branch = entries.length ? 'details' : 'div';
+      const Label = entries.length ? 'summary' : 'div';
+      return (
+        <Branch class="topic-branch" id={id}>
+          <Label class="folder-label">
+            {entries.length > 0 && <Icon name="chevron" size={14} class="branch-toggle" />}
+            <Icon name="directory" size={18} />
+            <span class="topic-number">{number}</span>
+            <span>{title}</span>
+            <span class="topic-count">{entries.length}<span class="sr-only"> 篇笔记</span></span>
+          </Label>
+          {entries.length > 0 && (
+            <ul class="directory-notes">
+              {entries.map(({ id, data }) => (
+                <li>
+                  <a href={'/articles/' + id + '/'}>
+                    <Icon name="file" size={16} />
+                    <span>{data.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Branch>
+      );
+    })}
+  </nav>
+  <script>
+    const branches = [...document.querySelectorAll<HTMLDetailsElement>('details.topic-branch')];
+    const toggle = document.querySelector<HTMLButtonElement>('.tree-toggle')!;
+    const refresh = () => {
+      toggle.hidden = !branches.length;
+      toggle.textContent = branches.every((branch) => branch.open) ? '全部收起' : '全部展开';
+    };
+    function revealFolder() {
+      const folder = branches.find((item) => item.id === location.hash.slice(1));
+      if (!folder) return;
+      folder.open = true;
+      let current: HTMLAnchorElement | undefined;
+      try {
+        const saved = JSON.parse(sessionStorage.getItem('growth:last-note') || 'null');
+        if (saved?.folder === folder.id && typeof saved.path === 'string') {
+          current = [...folder.querySelectorAll<HTMLAnchorElement>('.directory-notes a')]
+            .find(link => link.pathname === saved.path);
+        }
+      } catch {}
+      document.querySelectorAll('.is-last-read').forEach(link => link.classList.remove('is-last-read'));
+      if (current) {
+        current.classList.add('is-last-read');
+        current.title = '刚刚阅读';
+      }
+      requestAnimationFrame(() => (current || folder).scrollIntoView({ block: 'nearest', behavior: 'instant' }));
+    }
+    toggle.addEventListener('click', () => {
+      const expand = branches.some((branch) => !branch.open);
+      for (const branch of branches) branch.open = expand;
+    });
+    for (const branch of branches) branch.addEventListener('toggle', refresh);
+    window.addEventListener('hashchange', revealFolder);
+    revealFolder();
+    refresh();
+  </script>
+</BaseLayout>

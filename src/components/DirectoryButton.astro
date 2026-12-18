@@ -1,0 +1,6 @@
+---
+import Icon from './Icon.astro';
+interface Props { label?: string; }
+const { label = '目录' } = Astro.props;
+---
+<button class="reader-directory-trigger" data-open-directory aria-controls="knowledge-dialog" aria-haspopup="dialog" aria-expanded="false" hidden><Icon name="directory" size={16} />{label}</button>

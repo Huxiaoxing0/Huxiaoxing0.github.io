@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TimeIndex from '../../components/TimeIndex.astro';
+import { getLibrary, articleUrl } from '../../lib/content';
+
+const { books, articles: notes } = await getLibrary();
+const articles = new Map(notes.map(({ id, data }) => [id, data.title]));
+const entries = books.map(({ id, data }) => ({
+  id, title: data.title, date: data.date, label: data.status,
+  author: data.author, takeaway: data.takeaway,
+  links: data.related.map((id) => ({ href: articleUrl({ id }), title: articles.get(id) ?? id })),
+}));
+---
+<BaseLayout title="书架">
+  <TimeIndex title="书架" icon="book" entries={entries} empty="还没有阅读记录" />
+</BaseLayout>

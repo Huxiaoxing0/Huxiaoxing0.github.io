@@ -1,0 +1,27 @@
+---
+import '@fontsource-variable/noto-serif-sc';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+---
+<BaseLayout title="关于手记">
+  <header class="page-heading"><h1>关于手记</h1></header>
+  <div class="about-grid"><div class="about-copy">
+    <p>我做过秒杀活动、积分中台、电商商城、优惠券和裂变活动。现在我更关心的是，一场活动究竟改变了用户的哪些选择？</p>
+    <h2>为什么建立增长手记</h2>
+    <p>下次再发一张券时，我希望能翻回以前的记录，看到当时怎么定门槛，为什么选那批用户，又怎样判断多出来的订单里有多少是这张券带来的。</p>
+    <p>这也是我写手记的原因。把项目里做过的判断、读书时想到的问题放在一起，反复验证，慢慢整理出下一次能用的方法。</p>
+    <h2>我关心的问题</h2>
+    <ul>
+      <li>一次好友邀请带来了多少真正留下来的新用户？</li>
+      <li>用户攒了一年的积分，为什么一直没有兑换？</li>
+      <li>秒杀订单取消后，库存和优惠券应该在什么时候退回？</li>
+    </ul>
+    <h2 id="now">目前在做什么</h2>
+    <div class="now-box"><strong>2026 年 12 月</strong><br />我正在整理知识地图，陆续补充项目复盘与阅读记录。<a href="/lab/">增长实验室</a>还在规划中。</div>
+    <h2 id="content">关于这里的内容</h2>
+    <p>后续公开项目复盘时，会整理可公开的事实、数据口径与适用条件，并对涉及组织与用户的信息进行脱敏。</p>
+    <p>网站没有接入统计或追踪服务，搜索在浏览器中完成。</p>
+    <h2>保持连接</h2><p>如果你也关注营销增长与业务落地，欢迎通过 GitHub 交流。</p><a class="button-primary" href={site.github} target="_blank" rel="noopener noreferrer"><Icon name="github" size={16} /> 在 GitHub 找到我 <Icon name="up-right" size={14} /></a>
+  </div></div>
+</BaseLayout>

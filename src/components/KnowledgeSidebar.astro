@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+import KnowledgeTree from './KnowledgeTree.astro';
+import type { knowledgeFolders } from '../lib/reading';
+interface Props { folders: ReturnType<typeof knowledgeFolders>; current: string; }
+const { folders, current } = Astro.props;
+---
+<aside class="knowledge-sidebar" aria-label="切换知识笔记">
+  <div class="knowledge-sidebar-heading">
+    <span>知识目录</span>
+    <a href="/map/" aria-label="打开知识地图" title="打开知识地图"><Icon name="map" size={16} /></a>
+  </div>
+  <div class="reader-tree-scroll"><KnowledgeTree folders={folders} current={current} scope="desktop" /></div>
+</aside>
+<dialog class="knowledge-dialog" id="knowledge-dialog" aria-labelledby="knowledge-dialog-title">
+  <div class="knowledge-dialog-heading">
+    <h2 id="knowledge-dialog-title">知识目录</h2>
+    <button data-close-directory aria-label="关闭知识目录">关闭</button>
+  </div>
+  <div class="reader-tree-scroll"><KnowledgeTree folders={folders} current={current} scope="mobile" /></div>
+</dialog>
+<script>
+  import { setupDirectory } from '../scripts/directory';
+  setupDirectory();
+</script>

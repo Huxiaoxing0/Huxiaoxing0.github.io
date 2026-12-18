@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TimeIndex from '../../components/TimeIndex.astro';
+import { getArticles, articleIndex } from '../../lib/content';
+const entries = articleIndex(await getArticles(), 'research');
+---
+<BaseLayout title="商业研究">
+  <TimeIndex title="商业研究" description="基于公开资料，拆解品牌的营销机制与可迁移的方法" icon="case" entries={entries} empty="还没有公开的商业研究" />
+</BaseLayout>

@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog class="search-dialog" aria-labelledby="search-title">
+  <div class="search-dialog-head">
+    <Icon name="search" size={20} />
+    <label class="sr-only" id="search-title" for="global-search">搜索知识库</label>
+    <input id="global-search" type="search" placeholder="搜索笔记、项目与商业研究" autocomplete="off" />
+    <button class="search-close" aria-label="关闭搜索">关闭</button>
+  </div>
+  <div class="search-results" aria-live="polite"></div>
+</dialog>
+<script>
+  import { setupSearch } from '../scripts/search';
+  setupSearch();
+</script>

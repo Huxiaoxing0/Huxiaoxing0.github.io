@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TimeIndex from '../../components/TimeIndex.astro';
+import { getArticles, articleIndex } from '../../lib/content';
+
+const entries = articleIndex(await getArticles(), 'review');
+---
+<BaseLayout title="复盘手记">
+  <TimeIndex title="复盘手记" icon="notebook" entries={entries} empty="还没有日常、月度或阶段复盘" />
+</BaseLayout>

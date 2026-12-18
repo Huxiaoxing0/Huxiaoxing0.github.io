@@ -1,0 +1,76 @@
+.index-description { margin: -15px 0 34px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+.reader-document { min-width: 0; }
+.article-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 30px; }
+.article-toolbar .back-link { margin-bottom: 0; }
+.reader-directory-trigger { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 3px; background: none; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.reader-directory-trigger:hover { color: var(--accent); }
+.knowledge-sidebar { display: none; }
+.knowledge-sidebar-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; margin-bottom: 8px; padding: 0 6px 9px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); flex-shrink: 0; }
+.knowledge-sidebar-heading a { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; }
+.knowledge-sidebar-heading a:hover { color: var(--accent); }
+.reader-tree-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.reader-tree-scroll:hover, .reader-tree-scroll:focus-within { scrollbar-color: #d6c7be transparent; }
+.reader-tree { padding: 0 3px 16px 0; }
+.reader-folder-label { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 4px; line-height: 1.5; font-size: 12px; border-radius: 4px; list-style: none; color: var(--muted); }
+summary.reader-folder-label { cursor: pointer; }
+summary.reader-folder-label:hover { background: #f8efe9; }
+.reader-folder-number, .reader-folder-count { font-size: 10px; font-variant-numeric: tabular-nums; }
+.reader-folder-count { margin-left: auto; padding-left: 4px; }
+.reader-folder-spacer { width: 12px; flex-shrink: 0; }
+.reader-folder-arrow { flex-shrink: 0; }
+.reader-folder[open] > .reader-folder-label { color: var(--ink); font-weight: 550; }
+.reader-folder[open] .reader-folder-arrow { transform: rotate(90deg); }
+.reader-files { list-style: none; border-left: 1px solid var(--line); margin: 0 0 7px 10px; padding: 0 0 0 9px; }
+.reader-files a { display: block; padding: 8px 9px; margin: 2px 0; border-radius: 3px; font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; color: var(--muted); }
+.reader-files a:hover { background: #f8efe9; color: var(--accent); }
+.reader-files a[aria-current] { background: var(--wash); box-shadow: inset 2px 0 var(--accent); color: var(--accent-dark); font-weight: 550; }
+.knowledge-dialog { position: fixed; inset: 0 auto 0 0; margin: 0; padding: 15px 15px 0; width: min(340px, calc(100% - 32px)); height: 100dvh; max-height: 100dvh; border: 0; border-right: 1px solid var(--line); color: var(--ink); background: var(--paper); overflow: hidden; }
+.knowledge-dialog[open] { display: flex; flex-direction: column; }
+.knowledge-dialog::backdrop { background: #291e1b66; }
+.knowledge-dialog-heading { display: flex; justify-content: space-between; align-items: center; min-height: 50px; border-bottom: 1px solid var(--line); margin-bottom: 12px; padding-inline: 4px; flex-shrink: 0; }
+.knowledge-dialog-heading h2 { margin: 0; font: 550 15px/1.5 var(--sans); }
+.knowledge-dialog-heading button { min-height: 44px; min-width: 44px; padding: 0; background: none; font-size: 12px; color: var(--muted); }
+.knowledge-dialog .reader-tree-scroll { flex: 1; }
+.knowledge-dialog .reader-folder-label { font-size: 13px; min-height: 42px; }
+.knowledge-dialog .reader-files a { font-size: 13px; padding-block: 10px; min-height: 44px; }
+html:has(.knowledge-dialog[open]), body:has(.knowledge-dialog[open]) { overflow: hidden; }
+.reading-search { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 44px; padding: 0; color: var(--muted); background: none; }
+.reading-search:hover { color: var(--accent); }
+.reading-return-group { display: flex; align-items: center; gap: 18px; }
+.research-origin { color: var(--accent); }
+.research-sources { margin-top: 42px; border-top: 1px solid var(--line); padding-top: 18px; }
+.research-sources h2 { font: 550 14px/1.8 var(--sans); margin: 0 0 14px; }
+.research-sources ol { padding-left: 19px; margin: 0; font-size: 12px; color: var(--muted); }
+.research-sources li { padding-left: 4px; margin: 12px 0; overflow-wrap: anywhere; }
+.research-sources a { color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+.research-sources a:hover { color: var(--accent); }
+.research-sources a svg { display: inline; margin-left: 4px; }
+.research-sources time { display: block; margin-top: 3px; font-size: 11px; }
+@media (min-width: 1100px) {
+  .is-reader .reader-main { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 40px; align-items: start; width: min(100% - 64px, 1220px); padding-top: 40px; }
+  .is-reader .site-header, .is-reader .site-footer { width: min(100% - 64px, 1220px); }
+  .knowledge-sidebar { position: sticky; top: 78px; max-height: calc(100svh - 96px); display: flex; flex-direction: column; padding-right: 15px; border-right: 1px solid var(--line); }
+  .reader-directory-trigger { display: none; }
+  .is-reader .reading-bar-inner { width: min(100% - 64px, 1220px); padding-left: 260px; }
+  .is-reader .article-grid { gap: 35px; grid-template-columns: minmax(0,1fr) 145px; }
+}
+@media (max-width: 1099px) {
+  .reading-bar .reading-map-return { display: none; }
+}
+@media (max-width: 960px) {
+  body:not(.is-home) .site-header:has(.main-nav) { display: flex; flex-wrap: wrap; gap: 0; }
+  body:not(.is-home) .main-nav { order: 3; width: 100%; gap: 10px; justify-content: space-between; margin-top: 16px; border-bottom: 1px solid var(--line); }
+  body:not(.is-home) .main-nav a { padding: 11px 0 15px; }
+}
+@media (max-width: 600px) {
+  .article-toolbar { margin-bottom: 24px; }
+  .reading-nav-heading > span { display: none; }
+  .reading-return-group { width: 100%; justify-content: space-between; }
+  .reading-bar-inner { gap: 9px; }
+  .reading-search { width: 36px; }
+  .index-description { margin-top: -10px; font-size: 12px; }
+  .knowledge-dialog .reader-tree-scroll { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-tree-scroll { scroll-behavior: auto; }
+}

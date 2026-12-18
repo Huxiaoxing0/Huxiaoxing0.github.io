@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { domains } from '../../data/site';
+
+// Preserve old bookmarks without introducing an intermediate topic page in the tree.
+export function getStaticPaths() {
+  return [...domains.map(({ id }) => id), 'acquisition', 'retention'].map((id) => ({
+    params: { id }, props: { target: ['acquisition', 'retention'].includes(id) ? 'growth' : id },
+  }));
+}
+const { target } = Astro.props;
+const url = '/map/#' + target;
+---
+<BaseLayout title="知识地图" section="/map/" noindex>
+  <h1><a href={url}>知识地图</a></h1>
+  <script is:inline define:vars={{ url }}>location.replace(url);</script>
+</BaseLayout>

@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+import type { knowledgeFolders } from '../lib/reading';
+interface Props {
+  folders: ReturnType<typeof knowledgeFolders>;
+  current: string;
+  scope: 'desktop' | 'mobile';
+}
+const { folders, current, scope } = Astro.props;
+---
+<nav class="reader-tree" data-reader-tree={scope} aria-label="知识目录">
+  {folders.map(({ id, number, title, entries }) => {
+    const Branch = entries.length ? 'details' : 'div';
+    const Label = entries.length ? 'summary' : 'div';
+    return <Branch class="reader-folder" data-folder={id} open={entries.some(entry => entry.id === current)}>
+      <Label class="reader-folder-label">
+        {entries.length > 0 ? <Icon name="chevron" size={12} class="reader-folder-arrow" /> : <span class="reader-folder-spacer"></span>}
+        <span class="reader-folder-number">{number}</span>
+        <span>{title}</span>
+        <span class="reader-folder-count">{entries.length}</span>
+      </Label>
+      {entries.length > 0 && <ul class="reader-files">
+        {entries.map(({ id: articleId, data }) => <li>
+          <a href={'/articles/' + articleId + '/'} aria-current={articleId === current ? 'page' : undefined} title={data.title}>{data.title}</a>
+        </li>)}
+      </ul>}
+    </Branch>;
+  })}
+</nav>
