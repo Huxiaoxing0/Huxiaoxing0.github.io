@@ -8,7 +8,7 @@ import ArticleNavigation from '../../components/ArticleNavigation.astro';
 import KnowledgeSidebar from '../../components/KnowledgeSidebar.astro';
 import DirectoryButton from '../../components/DirectoryButton.astro';
 import { readingSequence, knowledgeFolders, isKnowledgeNote, readingSection } from '../../lib/reading';
-import { getArticles, excerpt, formatDate, indexDate, articleSection, articleSourceUrl } from '../../lib/content';
+import { getArticles, excerpt, formatDate, indexDate, articleSection, articleSourceUrl, articleTopicSection } from '../../lib/content';
 import { domains } from '../../data/site';
 export async function getStaticPaths() { return (await getArticles()).map((article) => ({ params: { id: article.id }, props: { article } })); }
 const { article } = Astro.props;
@@ -20,6 +20,7 @@ const primaryDomain = domains.find((domain) => domain.id === article.data.topics
 const isCase = article.data.type === 'case';
 const research = article.data.type === 'research' ? article.data : undefined;
 const section = articleSection(article);
+const topicSection = articleTopicSection(article);
 const backUrl = section.href + (isKnowledge && primaryDomain ? '#' + primaryDomain.id : '');
 const backLabel = section.label;
 const sourceUrl = articleSourceUrl(article);
@@ -41,6 +42,7 @@ const toc = headings.filter((heading) => heading.depth === 2);
       <div class="article-meta">
         <time datetime={date.toISOString().slice(0,10)}>{formatDate(date)}</time>
         {research ? <span class="research-origin">公开资料研究</span> : article.data.status && <span>{article.data.status}</span>}
+        {topicSection && <a class="article-topic-return" href={topicSection.href}>{topicSection.label}<Icon name="up-right" size={12} /></a>}
       </div>
       {article.data.updated && <p class="list-count">修订于 {formatDate(article.data.updated)}</p>}
     </header>
@@ -54,7 +56,7 @@ const toc = headings.filter((heading) => heading.depth === 2);
             {source.published && <time datetime={source.published.toISOString().slice(0,10)}>{formatDate(source.published)}</time>}
           </li>)}</ol>
         </section>}
-        <ArticleNavigation current={article} sequence={sequence} backUrl={backUrl} backLabel={backLabel} />
+        <ArticleNavigation current={article} sequence={sequence} backUrl={backUrl} backLabel={backLabel} topicSection={topicSection} />
       </article>
       <aside class="article-toc" aria-label="文章目录">
         {(toc.length > 0 || research) && <>

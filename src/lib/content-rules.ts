@@ -8,6 +8,9 @@ export function articleId(entry: string) {
 export function published<T extends { data: { draft?: boolean } }>(entries: T[]) {
   return entries.filter(entry => !entry.data.draft);
 }
+export function articlesForTopic<T extends { data: { topics?: readonly string[]; draft?: boolean } }>(entries: T[], topic: string) {
+  return published(entries).filter(entry => entry.data.topics?.includes(topic));
+}
 export function newestFirst<T extends { id: string }>(date: (entry: T) => Date) {
   return (a: T, b: T) => date(b).getTime() - date(a).getTime() || a.id.localeCompare(b.id, 'en');
 }

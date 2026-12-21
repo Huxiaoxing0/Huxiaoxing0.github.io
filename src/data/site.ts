@@ -2,7 +2,7 @@ export const site = {
   name: '增长手记',
   purpose: '把营销经验沉淀为方法论，让知识产生复利',
   englishName: 'GROWTH FIELDNOTES',
-  description: '聚焦用户拉新、存量运营与用户促活。沉淀增长营销知识、项目实践、商业研究、阅读与工作复盘。',
+  description: '聚焦用户拉新、存量运营与用户促活。沉淀增长营销知识、项目实践、商业研究与 AI 营销探索。',
   author: 'Huxiaoxing0',
   github: 'https://github.com/Huxiaoxing0',
   repository: 'https://github.com/Huxiaoxing0/Huxiaoxing0.github.io',
@@ -27,11 +27,12 @@ export const domains = [
 
 export type DomainId = (typeof domains)[number]['id'];
 export const contentTypes = { note: '知识笔记', playbook: '方法清单', case: '项目实践', research: '商业研究', review: '复盘手记' } as const;
-interface Section { href: string; label: string; icon: string; description: string; types: readonly (keyof typeof contentTypes)[] }
+interface Section { href: string; label: string; icon: string; description: string; types: readonly (keyof typeof contentTypes)[]; topic?: DomainId }
 export const nav: readonly Section[] = [
   { href: '/map/', label: '知识地图', icon: 'map', description: '按目录阅读营销笔记', types: ['note', 'playbook'] },
   { href: '/cases/', label: '项目实践', icon: 'case', description: '项目需求与业务实践', types: ['case'] },
   { href: '/research/', label: '商业研究', icon: 'case', description: '基于公开资料研究成熟品牌的营销机制', types: ['research'] },
+  { href: '/ai/', label: 'AI 营销', icon: 'sparkles', description: '探索 AI 在增长营销中的实际应用', types: [], topic: 'ai' },
   { href: '/books/', label: '书架', icon: 'books', description: '阅读记录与思考', types: [] },
   { href: '/archive/', label: '复盘手记', icon: 'calendar', description: '日常、月度与阶段总结', types: ['review'] },
 ];

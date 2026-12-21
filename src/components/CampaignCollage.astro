@@ -30,7 +30,7 @@ const tiles = await Promise.all(campaigns.map(async campaign => {
     {tile.id === 'membership' && <div class="poster-left" aria-hidden="true"></div>}
     <img src={tile.image.src} srcset={tile.srcset} sizes={tile.srcset ? tile.sizes : undefined}
       width={tile.source.width} height={tile.source.height} alt={tile.alt}
-      draggable="false" decoding="async" loading={index < 4 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'auto'} />
+      draggable="false" decoding="async" loading="eager" fetchpriority={index === 0 ? 'high' : 'auto'} />
     <figcaption>
       <span class="campaign-mechanism">{tile.category}</span>
       <span class="campaign-name">{tile.name}</span>

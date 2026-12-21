@@ -28,8 +28,9 @@ if (type === 'book') {
   await writeFile(path, JSON.stringify(records, null, 2) + '\n');
   console.log('已创建书架草稿 ' + slug);
 } else {
-  const topic = options.topic || 'growth';
-  if (['note', 'playbook'].includes(type) && !domains.some(domain => domain.id === topic)) throw new Error('未知知识目录 ' + topic);
+  const knowledge = ['note', 'playbook'].includes(type);
+  const topic = options.topic || (knowledge ? 'growth' : undefined);
+  if (topic && !domains.some(domain => domain.id === topic)) throw new Error('未知知识目录 ' + topic);
   if (['case', 'research'].includes(type) && !options.area) throw new Error('请填写 --area "业务领域"');
   if (type === 'research' && !options.brand) throw new Error('请填写 --brand "品牌"');
   if (type === 'review' && options.period && !['日常', '月度', '阶段'].includes(options.period)) throw new Error('period 可填写日常、月度、阶段');
@@ -38,7 +39,7 @@ if (type === 'book') {
   if (filenames.some(file => file.endsWith('.md') && articleId(file) === slug)) throw new Error('文章标识已存在 ' + slug);
   const folder = type === 'case' ? 'projects' : type === 'research' ? 'research' : type === 'review' ? 'reviews' : 'knowledge/' + topic;
   const data = { title: options.title, type, published: date, draft: true };
-  if (['note', 'playbook'].includes(type)) data.topics = [topic];
+  if (topic) data.topics = [topic];
   if (type === 'case' || type === 'research') data.area = options.area;
   if (type === 'research') { data.brand = options.brand; data.sources = []; }
   if (type === 'review') data.period = options.period || '日常';

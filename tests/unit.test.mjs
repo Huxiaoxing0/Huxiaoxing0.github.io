@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { articleId, newestFirst, published, validateReferences } from '../src/lib/content-rules.ts';
+import { articleId, articlesForTopic, newestFirst, published, validateReferences } from '../src/lib/content-rules.ts';
 import { prepareSearch, searchEntries } from '../src/lib/search.ts';
 
 test('moving an article between folders preserves its public id', () => {
@@ -14,6 +14,19 @@ test('dates sort consistently with stable identifiers as the tie breaker', () =>
 });
 test('drafts are omitted from public content', () => {
   assert.deepEqual(published([{ data: {} }, { data: { draft: true } }, { data: { draft: false } }]), [{ data: {} }, { data: { draft: false } }]);
+});
+test('a topic includes primary and secondary tags across published article types only', () => {
+  const entries = [
+    { data: { type: 'note', topics: ['ai'] } },
+    { data: { type: 'research', topics: ['commerce', 'ai'] } },
+    { data: { type: 'case', topics: ['ai', 'commerce'], draft: false } },
+    { data: { type: 'playbook', topics: ['commerce'] } },
+    { data: { type: 'review' } },
+    { data: { type: 'note', topics: ['ai'], draft: true } },
+  ];
+  assert.deepEqual(articlesForTopic(entries, 'ai'), entries.slice(0, 3));
+  assert.deepEqual(articlesForTopic(entries, 'commerce'), entries.slice(1, 4));
+  assert.deepEqual(articlesForTopic(entries, 'growth'), []);
 });
 const study = { id: 'study', data: { type: 'research', brand: '美团' } };
 const note = { id: 'note', data: { type: 'note' } };

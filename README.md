@@ -15,6 +15,7 @@ npm run dev
 
 ```sh
 npm run new -- note effective-new-user --title "如何定义有效新客" --topic growth
+npm run new -- note ai-coupon-review --title "用 AI 检查优惠券规则" --topic ai
 npm run new -- case coupon-refund --title "退款后的退券规则" --area 优惠券
 npm run new -- research member-benefits --title "会员权益研究" --brand 星巴克 --area 会员运营
 npm run new -- review monthly-review --title "本月工作复盘" --period 月度
@@ -32,12 +33,13 @@ npm run new -- book reading-record --title "书名" --author 作者
 | 知识地图 | src/content/articles/knowledge/ | /map/ | 一级知识目录 → 笔记 |
 | 项目实践 | src/content/articles/projects/ | /cases/ | 需求日期 workedOn 倒序 |
 | 商业研究 | src/content/articles/research/ | /research/ | 记录日期 published 倒序 |
+| AI 营销 | 文章的 topics 包含 ai | /ai/ | 记录日期 published 倒序 |
 | 复盘手记 | src/content/articles/reviews/ | /archive/ | 记录日期 published 倒序 |
 | 书架 | src/data/books.json | /books/ | 阅读日期 date 倒序 |
 
 文件夹用于整理源文件。文章类型和 topics 决定网站栏目，移动文件夹不会更改访问地址。文件名是全站唯一的文章标识，沿用 /articles/文件名/，改标题也不影响链接。新建命令拒绝同名覆盖，构建会拒绝重复标识。
 
-知识地图只展示一级分类。topics 第一项决定主目录，其余主题参与搜索。案例、商业研究与复盘使用相同时间列表组件，各自保留阅读顺序。商业研究依据公开资料，与亲自参与的项目分开管理。
+知识地图只展示一级分类。topics 第一项决定笔记的主目录，所有主题都参与搜索。AI 营销按主题收录已有文章，保留原地址与栏目，不需要再写一份。项目实践、商业研究与复盘各自保留阅读顺序。商业研究依据公开资料，与亲自参与的项目分开管理。
 
 ## 底层结构
 
@@ -47,7 +49,7 @@ npm run new -- book reading-record --title "书名" --author 作者
 - src/lib/content-rules.ts 保存不依赖页面环境的内容规则
 - src/lib/reading.ts 让知识地图、侧栏与前后篇共用阅读顺序
 - src/lib/search.ts 提供可独立测试的搜索匹配逻辑
-- src/components/TimeIndex.astro 统一呈现项目、研究、阅读与复盘的时间列表
+- src/components/TimeIndex.astro 统一呈现项目、研究、专题、阅读与复盘的时间列表
 
 页面不直接读取私人 Obsidian。构建只读取本仓库的内容，目录名称来自之前确认的十二个公开分类。
 

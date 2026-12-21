@@ -23,7 +23,7 @@ async function scan(directory) {
 await scan(dist);
 
 test('all primary sections and article pages are generated', async () => {
-  for (const page of ['index.html', 'map/index.html', 'cases/index.html', 'research/index.html', 'notes/index.html', 'books/index.html', 'archive/index.html', 'about/index.html', 'lab/index.html', '404.html']) {
+  for (const page of ['index.html', 'map/index.html', 'cases/index.html', 'research/index.html', 'ai/index.html', 'notes/index.html', 'books/index.html', 'archive/index.html', 'about/index.html', 'lab/index.html', '404.html']) {
     await assert.doesNotReject(access(join(dist, page)), page);
   }
   const ids = articles.map(article => article.id);
@@ -43,12 +43,13 @@ test('every page has a title, description, language and exactly one h1', async (
   }
 });
 
-test('home has exactly five entrances and no sidebar or content feed', async () => {
+test('home and inner pages share six entrances without a home sidebar or feed', async () => {
+  const paths = ['/map/', '/cases/', '/research/', '/ai/', '/books/', '/archive/'];
   const html = await readFile(join(dist, 'index.html'), 'utf8');
   assert.match(html, /增长营销/);
   const entrances = html.match(/<nav class="home-entries"[\s\S]*?<\/nav>/)?.[0];
   assert.ok(entrances);
-  assert.deepEqual([...entrances.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), ['/map/', '/cases/', '/research/', '/books/', '/archive/']);
+  assert.deepEqual([...entrances.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), paths);
   assert.doesNotMatch(html, /class="(?:article-row|growth-diagram|hero-stat|featured-grid)/);
   for (const file of htmlFiles) {
     const page = await readFile(file, 'utf8');
@@ -56,13 +57,16 @@ test('home has exactly five entrances and no sidebar or content feed', async () 
     if (file === join(dist, 'index.html')) continue;
     const navigation = page.match(/<nav class="main-nav"[\s\S]*?<\/nav>/)?.[0];
     assert.ok(navigation, file);
-    assert.deepEqual([...navigation.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), ['/map/', '/cases/', '/research/', '/books/', '/archive/'], file);
+    assert.deepEqual([...navigation.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), paths, file);
   }
 });
 
 test('home presents eight branded campaigns with a single clear headline', async () => {
   const home = await readFile(join(dist, 'index.html'), 'utf8');
   assert.match(home, /<h1 aria-label="拉新有策，留存有道，促活有方"/);
+  const headline = home.match(/<h1\b[\s\S]*?<\/h1>/)[0];
+  assert.match(headline, /<span>留存<\/span>/);
+  assert.doesNotMatch(headline, /<(?:em|svg)\b/);
   assert.match(home, /class="footer-lab" href="\/lab\/">增长实验室/);
   assert.match(home, /增长手记<\/a>/);
   assert.match(home, /class="footer-purpose"[^>]*>[^<]*复利/);
@@ -136,6 +140,31 @@ test('cases, books and reviews share a dated index with isolated entries', async
     }
     assert.deepEqual(ids.sort(), entries.map(({ id }) => id).sort());
     if (!ids.length) assert.match(html, /class="index-empty"/);
+  }
+});
+
+test('AI marketing lists only public AI articles, preserving their own type, date and return links', async () => {
+  const html = await readFile(join(dist, 'ai/index.html'), 'utf8');
+  assert.match(html, /<h1>AI 营销<\/h1>/);
+  assert.match(html, /class="exploration-status">探索中/);
+  assert.match(html, /href="\/ai\/" aria-current="page"/);
+  const expected = metadata.filter(entry => entry.topics?.includes('ai'))
+    .sort((a, b) => b.published.localeCompare(a.published) || a.id.localeCompare(b.id, 'en'));
+  const rows = [...html.matchAll(/<li id="entry-([^"]+)">([\s\S]*?)<\/li>/g)];
+  assert.deepEqual(rows.map(([, id]) => id), expected.map(entry => entry.id));
+  assert.equal(html.includes('class="ai-directions"'), !expected.length);
+  const labels = { note: '知识笔记', playbook: '方法清单', case: '项目实践', research: '商业研究', review: '复盘手记' };
+  for (const [i, entry] of expected.entries()) {
+    const row = rows[i][2];
+    const label = entry.type === 'case' && entry.sample ? '项目框架' : labels[entry.type];
+    assert.ok(row.includes('href="/articles/' + entry.id + '/"'));
+    assert.ok(row.includes('datetime="' + entry.published + '"'));
+    assert.ok(row.includes('class="record-label">' + label + '</span>'));
+  }
+  for (const { id, topics } of metadata) {
+    const article = await readFile(join(dist, 'articles', id, 'index.html'), 'utf8');
+    const returns = [...article.matchAll(/class="article-topic-return" href="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(returns, topics?.includes('ai') ? Array(2).fill('/ai/#entry-' + id) : [], id);
   }
 });
 

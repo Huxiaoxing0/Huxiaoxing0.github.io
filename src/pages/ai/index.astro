@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TimeIndex from '../../components/TimeIndex.astro';
+import Icon from '../../components/Icon.astro';
+import { articleUrl, getArticles, topicIndex } from '../../lib/content';
+import '../../styles/ai.css';
+
+const articles = await getArticles();
+const entries = topicIndex(articles, 'ai');
+const description = '从拉新、留存和促活中的具体问题出发，看看 AI 能发现什么、会漏掉什么，我又该如何验证';
+const questions = [
+  {
+    area: '用户洞察', title: '积分为什么攒着不用？',
+    plan: '请 AI 从脱敏反馈中归纳兑换障碍，再逐条核对原话，区分用户的表述与模型的推测',
+    reference: 'points-system', label: '积分体系笔记',
+  },
+  {
+    area: '活动策划', title: '邀请奖励该在哪一步发？',
+    plan: '让 AI 推演注册发奖和首单发奖两种方案，设计对照实验，比较有效新客成本和次月留存',
+    reference: 'referral-checklist', label: '裂变活动清单',
+  },
+  {
+    area: '规则检查', title: '部分退款后，券怎么退？',
+    plan: '请 AI 对照活动文案和退券规则找出矛盾，再用人工清单核对漏报与误报，记录复核耗时',
+    reference: 'coupon-checklist', label: '优惠券上线清单',
+  },
+];
+---
+<BaseLayout title="AI 营销" description={description}>
+  <TimeIndex title="AI 营销" description={description} icon="sparkles" entries={entries} empty="还没有公开的探索记录">
+    <span slot="heading-extra" class="exploration-status">探索中</span>
+    <section slot="empty" class="ai-directions" aria-label="准备探索的问题">
+      {questions.map(({ area, title, plan, reference, label }, index) => {
+        const note = articles.find(article => article.id === reference);
+        return (
+          <div>
+            <span>0{index + 1} / {area}</span>
+            <h2>{title}</h2>
+            <p>{plan}</p>
+            {note && <a class="text-link" href={articleUrl(note)}>{label}<Icon name="up-right" size={14} /></a>}
+          </div>
+        );
+      })}
+    </section>
+  </TimeIndex>
+</BaseLayout>

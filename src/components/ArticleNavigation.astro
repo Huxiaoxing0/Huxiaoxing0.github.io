@@ -3,8 +3,8 @@ import Icon from './Icon.astro';
 import DirectoryButton from './DirectoryButton.astro';
 import { type Article } from '../lib/content';
 import { readingSection, isKnowledgeNote } from '../lib/reading';
-interface Props { current: Article; sequence: Article[]; backUrl: string; backLabel: string; }
-const { current, sequence, backUrl, backLabel } = Astro.props;
+interface Props { current: Article; sequence: Article[]; backUrl: string; backLabel: string; topicSection?: { href: string; label: string }; }
+const { current, sequence, backUrl, backLabel, topicSection } = Astro.props;
 const position = sequence.findIndex(entry => entry.id === current.id);
 const previous = position > 0 ? sequence[position - 1] : undefined;
 const next = position >= 0 ? sequence[position + 1] : undefined;
@@ -26,6 +26,7 @@ const knowledge = isKnowledgeNote(current);
     <div class="reading-return-group">
       <a class="reading-return" href={backUrl}><Icon name="arrow" size={15} />返回{backLabel}</a>
       {knowledge && <DirectoryButton />}
+      {topicSection && <a class="article-topic-return" href={topicSection.href}>{topicSection.label}<Icon name="up-right" size={13} /></a>}
     </div>
     <span>{sectionName}</span>
   </div>

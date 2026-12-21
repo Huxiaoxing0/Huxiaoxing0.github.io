@@ -29,12 +29,15 @@ for (const row of entries.toSorted(newestFirst(row => row.date))) {
 ---
 <header class="index-heading">
   <h1>{title}</h1>
+  <slot name="heading-extra" />
   {groups.size > 1 && <nav class="year-links" aria-label="跳转年份">
     {[...groups.keys()].map((year) => <a href={'#year-' + year}>{year}</a>)}
   </nav>}
 </header>
 {description && <p class="index-description">{description}</p>}
-{!entries.length && <div class="index-empty"><Icon name={icon} size={27} /><p>{empty}</p></div>}
+{!entries.length && <slot name="empty">
+  <div class="index-empty"><Icon name={icon} size={27} /><p>{empty}</p></div>
+</slot>}
 {[...groups].map(([year, rows]) => (
   <section class="index-year" id={'year-' + year} aria-label={year + ' 年'}>
     <h2>{year}</h2>
