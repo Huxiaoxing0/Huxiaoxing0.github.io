@@ -5,15 +5,19 @@ import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import ArticleNavigation from '../../components/ArticleNavigation.astro';
+import RecentUpdates from '../../components/RecentUpdates.astro';
 import KnowledgeSidebar from '../../components/KnowledgeSidebar.astro';
 import DirectoryButton from '../../components/DirectoryButton.astro';
 import { readingSequence, knowledgeFolders, isKnowledgeNote, readingSection } from '../../lib/reading';
-import { getArticles, excerpt, formatDate, indexDate, articleSection, articleSourceUrl, articleTopicSection } from '../../lib/content';
+import { getArticles } from '../../lib/content';
+import { excerpt, formatDate, indexDate, articleSection, articleSourceUrl, articleTopicSection } from '../../lib/article-meta';
 import { domains } from '../../data/site';
-export async function getStaticPaths() { return (await getArticles()).map((article) => ({ params: { id: article.id }, props: { article } })); }
-const { article } = Astro.props;
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map(article => ({ params: { id: article.id }, props: { article, articles } }));
+}
+const { article, articles: all } = Astro.props;
 const { Content, headings } = await render(article);
-const all = await getArticles();
 const sequence = readingSequence(all, article);
 const isKnowledge = isKnowledgeNote(article);
 const primaryDomain = domains.find((domain) => domain.id === article.data.topics[0]);
@@ -57,6 +61,7 @@ const toc = headings.filter((heading) => heading.depth === 2);
           </li>)}</ol>
         </section>}
         <ArticleNavigation current={article} sequence={sequence} backUrl={backUrl} backLabel={backLabel} topicSection={topicSection} />
+        <RecentUpdates articles={all} currentId={article.id} />
       </article>
       <aside class="article-toc" aria-label="文章目录">
         {(toc.length > 0 || research) && <>

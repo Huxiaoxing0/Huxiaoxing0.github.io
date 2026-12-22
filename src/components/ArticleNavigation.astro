@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import DirectoryButton from './DirectoryButton.astro';
-import { type Article } from '../lib/content';
+import { articleUrl, type Article } from '../lib/article-meta';
 import { readingSection, isKnowledgeNote } from '../lib/reading';
 interface Props { current: Article; sequence: Article[]; backUrl: string; backLabel: string; topicSection?: { href: string; label: string }; }
 const { current, sequence, backUrl, backLabel, topicSection } = Astro.props;
@@ -17,7 +17,7 @@ const knowledge = isKnowledgeNote(current);
     {knowledge && <DirectoryButton />}
     <span class="reading-location">{sectionName}</span>
     <span class="reading-position" aria-label={'当前第 ' + (position + 1) + ' 篇，共 ' + sequence.length + ' 篇'}>{position + 1} / {sequence.length}</span>
-    {next && <a class="reading-forward" href={'/articles/' + next.id + '/'} title={next.data.title} aria-label={'下一篇 ' + next.data.title}>下一篇<Icon name="arrow" size={16} /></a>}
+    {next && <a class="reading-forward" href={articleUrl(next)} title={next.data.title} aria-label={'下一篇 ' + next.data.title}>下一篇<Icon name="arrow" size={16} /></a>}
     <button class="reading-search" data-open-search aria-label="搜索知识库" aria-haspopup="dialog"><Icon name="search" size={17} /></button>
   </div>
 </div>
@@ -31,12 +31,12 @@ const knowledge = isKnowledgeNote(current);
     <span>{sectionName}</span>
   </div>
   <div class="reading-neighbors">
-    {previous && <a class="reading-neighbor previous" href={'/articles/' + previous.id + '/'} rel="prev">
+    {previous && <a class="reading-neighbor previous" href={articleUrl(previous)} rel="prev">
       <span class="neighbor-direction"><Icon name="arrow" size={15} />上一篇</span>
       <strong>{previous.data.title}</strong>
       <span class="neighbor-section">{readingSection(previous)}</span>
     </a>}
-    {next && <a class="reading-neighbor next" href={'/articles/' + next.id + '/'} rel="next">
+    {next && <a class="reading-neighbor next" href={articleUrl(next)} rel="next">
       <span class="neighbor-direction">下一篇<Icon name="arrow" size={15} /></span>
       <strong>{next.data.title}</strong>
       <span class="neighbor-section">{readingSection(next)}</span>
@@ -50,9 +50,9 @@ const knowledge = isKnowledgeNote(current);
   const dialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog')];
   if (bar && header && end) {
     let headerPassed = false;
-    let endVisible = false;
+    let endReached = false;
     const refresh = () => {
-      const hidden = !headerPassed || endVisible || dialogs.some(dialog => dialog.open);
+      const hidden = !headerPassed || endReached || dialogs.some(dialog => dialog.open);
       const focused = document.activeElement instanceof HTMLElement && bar.contains(document.activeElement);
       if (hidden && focused) return;
       bar.hidden = hidden;
@@ -61,7 +61,10 @@ const knowledge = isKnowledgeNote(current);
       headerPassed = !entry.isIntersecting && entry.boundingClientRect.bottom <= 58;
       refresh();
     }, { rootMargin: '-58px 0px 0px 0px' }).observe(header);
-    new IntersectionObserver(([entry]) => { endVisible = entry.isIntersecting; refresh(); }).observe(end);
+    new IntersectionObserver(([entry]) => {
+      endReached = entry.isIntersecting || entry.boundingClientRect.top < 0;
+      refresh();
+    }).observe(end);
     dialogs.forEach(dialog => new MutationObserver(refresh).observe(dialog, { attributes: true, attributeFilter: ['open'] }));
     bar.addEventListener('focusout', () => queueMicrotask(refresh));
   }

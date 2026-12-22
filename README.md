@@ -45,11 +45,15 @@ npm run new -- book reading-record --title "书名" --author 作者
 
 - src/content.config.ts 负责内容字段与发布约束
 - src/data/site.ts 统一维护站点信息、十二个知识目录、导航和栏目归属
-- src/lib/content.ts 是公开内容的统一读取入口，集中处理草稿过滤、引用校验、文章地址与时间索引
-- src/lib/content-rules.ts 保存不依赖页面环境的内容规则
+- src/lib/content.ts 是公开内容的统一读取入口，集中处理草稿过滤与引用校验
+- src/lib/article-meta.ts 统一处理文章地址、栏目归属、展示标签与索引日期，不依赖内容读取环境
+- src/lib/content-rules.ts 保存可独立测试的草稿、排序、引用与最近更新规则
 - src/lib/reading.ts 让知识地图、侧栏与前后篇共用阅读顺序
 - src/lib/search.ts 提供可独立测试的搜索匹配逻辑
 - src/components/TimeIndex.astro 统一呈现项目、研究、专题、阅读与复盘的时间列表
+- src/components/RecentUpdates.astro 在文章底部静态呈现最近三篇发布或修订的文章
+
+文章路由在生成地址时读取一次公开内容，同一次构建的阅读导航与最近更新复用这份数据。无需页面请求或额外接口，也不使用跨构建缓存，开发时修改 Markdown 后可重新读取。
 
 页面不直接读取私人 Obsidian。构建只读取本仓库的内容，目录名称来自之前确认的十二个公开分类。
 

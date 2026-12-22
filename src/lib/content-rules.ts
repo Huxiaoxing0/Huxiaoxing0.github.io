@@ -5,7 +5,7 @@ export function articleId(entry: string) {
   if (!identifier.test(id)) throw new Error(`文章文件名需要使用英文小写、数字与短横线 ${entry}`);
   return id;
 }
-export function published<T extends { data: { draft?: boolean } }>(entries: T[]) {
+export function published<T extends { data: { draft?: boolean } }>(entries: readonly T[]) {
   return entries.filter(entry => !entry.data.draft);
 }
 export function articlesForTopic<T extends { data: { topics?: readonly string[]; draft?: boolean } }>(entries: T[], topic: string) {
@@ -13,6 +13,15 @@ export function articlesForTopic<T extends { data: { topics?: readonly string[];
 }
 export function newestFirst<T extends { id: string }>(date: (entry: T) => Date) {
   return (a: T, b: T) => date(b).getTime() - date(a).getTime() || a.id.localeCompare(b.id, 'en');
+}
+interface DatedArticle { id: string; data: { published: Date; updated?: Date; draft?: boolean } }
+// 修订不改变原栏目、前后篇与 RSS 的发布顺序。
+export function lastModified(article: DatedArticle) {
+  return article.data.updated ?? article.data.published;
+}
+export function recentArticles<T extends DatedArticle>(entries: readonly T[], currentId: string, limit = 3) {
+  return published(entries).filter(article => article.id !== currentId)
+    .sort(newestFirst(lastModified)).slice(0, Math.max(0, limit));
 }
 interface ReferencedEntry {
   id: string;

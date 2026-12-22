@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TimeIndex from '../../components/TimeIndex.astro';
-import { getLibrary, articleUrl } from '../../lib/content';
+import { getLibrary } from '../../lib/content';
+import { articleUrl } from '../../lib/article-meta';
 
 const { books, articles: notes } = await getLibrary();
 const articles = new Map(notes.map(({ id, data }) => [id, data.title]));

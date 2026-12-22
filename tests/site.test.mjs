@@ -287,6 +287,32 @@ test('every section keeps global search while articles have no related-reading b
   }
 });
 
+test('article footers show up to three latest publications or revisions with original destinations', async () => {
+  const labels = { note: '知识笔记', playbook: '方法清单', case: '项目实践', research: '商业研究', review: '复盘手记' };
+  for (const current of articles) {
+    const html = await readFile(join(dist, 'articles', current.id, 'index.html'), 'utf8');
+    const section = html.match(/<section class="recent-updates"[^>]*>[\s\S]*?<\/section>/)?.[0];
+    const expected = articles.filter(entry => entry.id !== current.id)
+      .sort((a, b) => new Date(b.data.updated || b.data.published) - new Date(a.data.updated || a.data.published) || a.id.localeCompare(b.id, 'en'))
+      .slice(0, 3);
+    if (!expected.length) { assert.equal(section, undefined, current.id); continue; }
+    assert.ok(section, current.id);
+    assert.match(section, /aria-labelledby="recent-updates-title"/);
+    assert.match(section, /<h2 id="recent-updates-title"[^>]*>最近更新<\/h2>/);
+    assert.ok(html.indexOf(section) > html.indexOf('class="reading-navigation"'), current.id);
+    const rows = [...section.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(match => match[1]);
+    assert.equal(rows.length, expected.length, current.id);
+    for (const [i, row] of rows.entries()) {
+      const { id, data } = expected[i];
+      assert.ok(row.includes('href="/articles/' + id + '/"'), current.id + ' → ' + id);
+      assert.match(row, new RegExp('datetime="' + (data.updated || data.published) + '"'));
+      assert.ok(row.includes(data.updated ? '修订' : '发布'), id);
+      assert.ok(row.includes(data.type === 'case' && data.sample ? '项目框架' : labels[data.type]), id);
+    }
+    assert.doesNotMatch(section, /<img\b|<p\b|<script\b/);
+  }
+});
+
 test('knowledge articles have a direct folder tree with only knowledge notes', async () => {
   const expected = metadata.filter(({type}) => ['note', 'playbook'].includes(type)).map(({id}) => id).sort();
   for (const entry of metadata) {

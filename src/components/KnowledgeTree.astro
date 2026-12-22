@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import { articleUrl } from '../lib/article-meta';
 import type { knowledgeFolders } from '../lib/reading';
 interface Props {
   folders: ReturnType<typeof knowledgeFolders>;
@@ -19,8 +20,8 @@ const { folders, current } = Astro.props;
         <span class="reader-folder-count">{entries.length}</span>
       </Label>
       {entries.length > 0 && <ul class="reader-files">
-        {entries.map(({ id: articleId, data }) => <li>
-          <a href={'/articles/' + articleId + '/'} aria-current={articleId === current ? 'page' : undefined} title={data.title}>{data.title}</a>
+        {entries.map(article => <li>
+          <a href={articleUrl(article)} aria-current={article.id === current ? 'page' : undefined} title={article.data.title}>{article.data.title}</a>
         </li>)}
       </ul>}
     </Branch>;

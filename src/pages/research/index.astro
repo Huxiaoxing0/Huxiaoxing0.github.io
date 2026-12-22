@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TimeIndex from '../../components/TimeIndex.astro';
-import { getArticles, articleIndex } from '../../lib/content';
+import { getArticles } from '../../lib/content';
+import { articleIndex } from '../../lib/article-meta';
 const entries = articleIndex(await getArticles(), 'research');
 ---
 <BaseLayout title="商业研究">

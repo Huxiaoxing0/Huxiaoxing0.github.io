@@ -1,0 +1,47 @@
+---
+import { articleUrl, articleTypeLabel, formatDate, type Article } from '../lib/article-meta';
+import { lastModified, recentArticles } from '../lib/content-rules';
+
+interface Props { articles: Article[]; currentId: string; }
+const { articles, currentId } = Astro.props;
+const entries = recentArticles(articles, currentId);
+---
+{entries.length > 0 && <section class="recent-updates" aria-labelledby="recent-updates-title">
+  <h2 id="recent-updates-title">最近更新</h2>
+  <ul>
+    {entries.map(article => {
+      const date = lastModified(article);
+      return <li>
+        <a href={articleUrl(article)} title={article.data.title}>
+          <span class="recent-text">
+            <span class="recent-title">{article.data.title}</span>
+            <span class="recent-kind">{articleTypeLabel(article)}</span>
+          </span>
+          <span class="recent-date">
+            <span>{article.data.updated ? '修订' : '发布'}</span>
+            <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+          </span>
+        </a>
+      </li>;
+    })}
+  </ul>
+</section>}
+
+<style>
+  .recent-updates { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+  h2 { margin: 0 0 8px; font: 550 13px/1.8 var(--sans); color: var(--muted); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li + li { border-top: 1px solid var(--line); }
+  a { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px 0; min-height: 52px; }
+  .recent-text { min-width: 0; }
+  .recent-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 14px; line-height: 1.7; }
+  .recent-kind { display: block; margin-top: 2px; font-size: 11px; line-height: 1.6; color: var(--muted); }
+  .recent-date { display: flex; gap: 6px; flex-shrink: 0; font-size: 11px; line-height: 1.7; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+  a:is(:hover, :focus-visible) .recent-title { color: var(--accent); }
+  @media (max-width: 600px) {
+    a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding-block: 8px; }
+    .recent-text { display: contents; }
+    .recent-title { grid-column: 1 / -1; font-size: 13px; }
+    .recent-kind { margin-top: 0; }
+  }
+</style>

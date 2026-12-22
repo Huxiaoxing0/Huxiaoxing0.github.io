@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { getLibrary, excerpt, articleUrl, articleTypeLabel, articleTopicSection } from '../lib/content';
+import { getLibrary } from '../lib/content';
+import { excerpt, articleUrl, articleTypeLabel, articleTopicSection } from '../lib/article-meta';
 import { domains } from '../data/site';
 export const GET: APIRoute = async () => {
   const { articles, books } = await getLibrary();

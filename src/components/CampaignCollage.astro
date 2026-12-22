@@ -2,7 +2,8 @@
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { campaigns } from '../data/campaigns';
-import { getArticles, articleUrl } from '../lib/content';
+import { getArticles } from '../lib/content';
+import { articleUrl } from '../lib/article-meta';
 import '../styles/campaign.css';
 const images = import.meta.glob<ImageMetadata>('../assets/campaign/*.webp', { eager: true, import: 'default' });
 const articles = new Map((await getArticles()).map(article => [article.id, article]));

@@ -1,12 +1,11 @@
-import type { Article } from './content';
-import { indexDate } from './content';
-import { domains } from '../data/site';
-import { newestFirst } from './content-rules';
+import { indexDate, type Article } from './article-meta.ts';
+import { domains } from '../data/site.ts';
+import { newestFirst, published } from './content-rules.ts';
 
 export const isKnowledgeNote = (article: Article) => article.data.type === 'note' || article.data.type === 'playbook';
 
 export function knowledgeFolders(articles: Article[]) {
-  const notes = articles.filter(isKnowledgeNote)
+  const notes = published(articles).filter(isKnowledgeNote)
     .toSorted(newestFirst(article => article.data.published));
   return domains.map(domain => ({
     ...domain,
@@ -16,7 +15,7 @@ export function knowledgeFolders(articles: Article[]) {
 
 export function readingSequence(articles: Article[], current: Article) {
   if (isKnowledgeNote(current)) return knowledgeFolders(articles).flatMap(folder => folder.entries);
-  return articles.filter(article => article.data.type === current.data.type)
+  return published(articles).filter(article => article.data.type === current.data.type)
     .toSorted(newestFirst(indexDate));
 }
 

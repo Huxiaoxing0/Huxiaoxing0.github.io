@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { knowledgeFolders } from '../../lib/reading';
 import { getArticles } from '../../lib/content';
+import { articleUrl } from '../../lib/article-meta';
 
 const folders = knowledgeFolders(await getArticles());
 ---
@@ -26,11 +27,11 @@ const folders = knowledgeFolders(await getArticles());
           </Label>
           {entries.length > 0 && (
             <ul class="directory-notes">
-              {entries.map(({ id, data }) => (
+              {entries.map(article => (
                 <li>
-                  <a href={'/articles/' + id + '/'}>
+                  <a href={articleUrl(article)}>
                     <Icon name="file" size={16} />
-                    <span>{data.title}</span>
+                    <span>{article.data.title}</span>
                   </a>
                 </li>
               ))}
