@@ -1,0 +1,4 @@
+interface:
+  display_name: "增长手记写作"
+  short_description: "撰写与修订增长营销笔记、商业研究和项目复盘，按需替换首页图片"
+  default_prompt: "用 $growth-fieldnotes 把这份材料写成《增长手记》文章，区分事实、推演与待验证的问题。"

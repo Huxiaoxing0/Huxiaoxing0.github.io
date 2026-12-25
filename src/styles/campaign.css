@@ -24,7 +24,8 @@
 .benefits { grid-area: benefits; --focus: 10% 6%; }
 .flash { grid-area: flash; background: #c70e2b; }
 .points { grid-area: points; --focus: 52% 25%; }
-.collect { grid-area: collect; --focus: 50% 50%; }
+.collect { grid-area: collect; --focus: right center; }
+.collect img { top: 50%; height: max(100%, 94cqw); translate: 0 -50%; }
 .campaign-tile figcaption {
   position: absolute;
   inset: auto 0 0;
@@ -71,9 +72,6 @@
   .campaign-name { display: none; }
   .draw img { padding: 5px 3px 20px; }
 }
-
-.collect img { object-fit: contain; }
-.collect { background: #780e0a; }
 
 .flash img { object-position: center top; }
 .campaign-link { position: absolute; inset: 0; z-index: 2; }

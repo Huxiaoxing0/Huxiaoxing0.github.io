@@ -12,6 +12,7 @@
 | jd-flash.webp | [京东11.11月黑风高，人人都是产品经理](https://www.woshipm.com/share/6126139.html) |
 | starbucks-points.webp | [星巴克49星兑换商品，SocialBeta](https://socialbeta.com/campaign/19060) |
 | alipay-fortune.webp | [支付宝五福节，SocialBeta](https://socialbeta.com/campaign/19724) |
+| qianchuan-multiplication.webp | [CSDN 千川大会报道](https://www.csdn.net/article/2025-12-16/155986058) 中的 [千川·乘方发布画面](https://i-blog.csdnimg.cn/img_convert/35ad545d090acb86f082fc617f00dc94.jpeg)，转为 WebP |
 
 图片权利归相应权利人，使用许可尚未核验。商业研究链接代表研究对象，不代表作者参与项目或获得品牌背书。
 

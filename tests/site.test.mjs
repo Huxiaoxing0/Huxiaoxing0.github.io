@@ -72,9 +72,8 @@ test('home presents eight branded campaigns with a single clear headline', async
   assert.match(home, /class="footer-purpose"[^>]*>[^<]*复利/);
   assert.match(home, /data-open-search/);
   assert.doesNotMatch(home, /<kbd|按年归档|Ctrl K|增长手记[。.]|增长营销。|奖品转盘|campaign-wordmark|class="ticket"|工程师/);
-  for (const mechanism of ['会员运营', '优惠券', '互动抽奖', '邀请裂变', '消费权益', '限时秒杀', '积分兑换', '集卡互动']) {
-    assert.ok(home.includes('class="campaign-mechanism">' + mechanism + '</span>'), mechanism);
-  }
+  const slots = ['membership', 'coupon', 'draw', 'referral', 'benefits', 'flash', 'points', 'collect'];
+  assert.deepEqual(campaigns.map(campaign => campaign.id).sort(), slots.sort());
   assert.doesNotMatch(home, /Shot on iPhone|Airbnb Icons|AFTER DARK|Spotify/);
   const images = [...home.matchAll(/<img [^>]*src="(\/_astro\/[^"]+\.webp)"[^>]*>/g)];
   assert.equal(images.length, 8);
@@ -362,6 +361,7 @@ test('campaign tiles only link to their published corresponding research', async
   for (const campaign of campaigns) {
     const tile = home.match(new RegExp('<figure class="campaign-tile ' + campaign.id + '"[\\s\\S]*?</figure>'))?.[0];
     assert.ok(tile, campaign.id);
+    assert.ok(tile.includes('class="campaign-mechanism">' + campaign.category + '</span>'), campaign.id);
     const target = articles.find(article => article.id === campaign.research);
     const link = tile.match(/<a class="campaign-link" href="([^"]+)"/);
     assert.equal(link?.[1], target ? '/articles/' + target.id + '/' : undefined);

@@ -1,4 +1,4 @@
-// Published campaign references. These images are independent of the author's project cases.
+// Each id identifies a fixed grid position. Replace its content in place when featuring a new study.
 export interface Campaign {
   id: string; image: string; category: string; name: string; alt: string;
   source: string; brand: string; research?: string;
@@ -25,7 +25,7 @@ export const campaigns: readonly Campaign[] = [
   { id: 'points', image: 'starbucks-points', category: '积分兑换',
     brand: '星巴克', name: '星巴克 · 星星兑换', alt: '星巴克星星兑换活动，展示49星兑换商品与真实消费场景',
     source: 'https://socialbeta.com/campaign/19060' },
-  { id: 'collect', image: 'alipay-fortune', category: '集卡互动',
-    brand: '支付宝', name: '支付宝 · 五福节', alt: '支付宝五福节商业活动画面，三张福卡与五福节主题字样',
-    source: 'https://socialbeta.com/campaign/19724' },
+  { id: 'collect', image: 'qianchuan-multiplication', category: 'AI 营销',
+    brand: '抖音电商', name: '抖音电商 · 千川·乘方', alt: '抖音电商千川·乘方发布图，千策、千意和千寻环绕蓝色晶体',
+    research: 'qianchuan-multiplication', source: 'https://www.csdn.net/article/2025-12-16/155986058' },
 ];
